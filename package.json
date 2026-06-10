@@ -1,0 +1,12 @@
+{
+  "name": "organizer-autopilot",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Friend-group house hangout planner with shareable links.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.20.0"
+  }
+}

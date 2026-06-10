@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organizer Autopilot</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Organizer Autopilot</p>
+          <h1 id="appTitle">Meet Planner</h1>
+        </div>
+        <nav class="stepper host-only" id="stepper" aria-label="Planner progress" hidden>
+          <button class="step-dot active" data-step-jump="0" type="button">
+            <span>1</span>
+            Hangout
+          </button>
+          <button class="step-dot" data-step-jump="1" type="button">
+            <span>2</span>
+            Availability
+          </button>
+          <button class="step-dot" data-step-jump="2" type="button">
+            <span>3</span>
+            Plan
+          </button>
+        </nav>
+        <div class="top-actions host-only" id="topActions" hidden>
+          <button class="icon-button" id="homeBtn" type="button" title="Home" aria-label="Home">⌂</button>
+          <button class="primary-button top-copy" id="copyTopBtn" type="button">
+            <span aria-hidden="true">⧉</span>
+            Copy plan
+          </button>
+        </div>
+      </header>
+
+      <main class="planner" aria-live="polite">
+        <section class="landing-view route-view active" id="landingView">
+          <div class="landing-copy">
+            <p class="step-kicker pop-line">Friend plans, less chaos</p>
+            <h2 class="landing-title pop-line">Meet with your friends in 1 click</h2>
+            <p class="landing-subtitle pop-line">No group chat chaos. Pick a vibe, make a link, let everyone add what they know.</p>
+            <div class="mode-picker pop-line" aria-label="Choose hangout type">
+              <button class="mode-card" id="createHouseBtn" type="button">
+                <span class="preview-number">House</span>
+                <strong>House hangout</strong>
+                <p>Current flow: schedule first, host locks the plan.</p>
+              </button>
+              <button class="mode-card" id="createOutsideBtn" type="button">
+                <span class="preview-number">Outside</span>
+                <strong>Outside hangout</strong>
+                <p>Friends add availability, suggest places, and vote.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="landing-preview pop-line">
+            <div class="preview-card">
+              <span class="preview-number">01</span>
+              <strong>Choose the type</strong>
+              <p>House stays simple. Outside adds place voting.</p>
+            </div>
+            <div class="preview-card">
+              <span class="preview-number">02</span>
+              <strong>Friends add input</strong>
+              <p>Time, ideas, and votes live in one shared link.</p>
+            </div>
+            <div class="preview-card">
+              <span class="preview-number">03</span>
+              <strong>Plan drops</strong>
+              <p>The app ranks the best time and the winning place.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="route-view" id="hostView" hidden>
+          <section class="step-view active" data-step="0" aria-label="Hangout setup">
+            <div class="panel setup-panel">
+              <div class="section-head">
+                <div>
+                  <p class="step-kicker">Step 1</p>
+                  <h2>Hangout</h2>
+                  <p class="subtle" id="hostSetupSubtitle">Set the vibe, create the invite, then let friends add their time.</p>
+                </div>
+              </div>
+
+              <div class="link-panel">
+                <div>
+                  <p class="link-label">Invite link</p>
+                  <input id="inviteLinkInput" type="text" readonly />
+                </div>
+                <button class="primary-button" id="copyInviteBtn" type="button">
+                  <span aria-hidden="true">⧉</span>
+                  Copy
+                </button>
+              </div>
+
+              <div class="form-stack">
+                <label>
+                  <span>Title</span>
+                  <input id="titleInput" type="text" autocomplete="off" />
+                </label>
+                <label>
+                  <span>Host / place</span>
+                  <input id="hostInput" type="text" autocomplete="off" />
+                </label>
+                <label>
+                  <span>Week of</span>
+                  <input id="weekStartInput" type="date" />
+                </label>
+                <div class="input-row">
+                  <label>
+                    <span>Earliest</span>
+                    <select id="earliestSelect"></select>
+                  </label>
+                  <label>
+                    <span>Latest</span>
+                    <select id="latestSelect"></select>
+                  </label>
+                </div>
+                <label>
+                  <span>Minimum length</span>
+                  <select id="minHoursSelect"></select>
+                </label>
+              </div>
+
+              <div class="friends-block">
+                <div class="section-head compact">
+                  <h2>Friends</h2>
+                  <span class="count-pill" id="friendCount">0</span>
+                </div>
+                <div class="add-friend-row">
+                  <input id="newFriendInput" type="text" autocomplete="off" placeholder="Add friend" />
+                  <button class="icon-button" id="addFriendBtn" type="button" title="Add friend" aria-label="Add friend">+</button>
+                </div>
+                <div class="friend-list" id="friendList"></div>
+              </div>
+
+              <div class="place-panel outside-only" id="hostSetupPlacePanel" hidden>
+                <div class="section-head compact">
+                  <h2>First place idea</h2>
+                </div>
+                <div class="add-friend-row">
+                  <input id="hostSetupPlaceInput" type="text" autocomplete="off" placeholder="Cafe, park, sushi, anything" />
+                  <button class="icon-button" id="hostSetupAddPlaceBtn" type="button" title="Add place" aria-label="Add place">+</button>
+                </div>
+              </div>
+
+              <div class="flow-controls single">
+                <button class="primary-button next-button" data-next-step type="button">
+                  Next
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="step-view" data-step="1" aria-label="Availability" hidden>
+            <div class="panel schedule-panel">
+              <div class="section-head schedule-head">
+                <div>
+                  <p class="step-kicker">Step 2</p>
+                  <h2>Availability</h2>
+                  <p class="subtle" id="activeFriendLabel"></p>
+                </div>
+                <div class="tabs" id="friendTabs" aria-label="Active friend"></div>
+              </div>
+
+              <div class="link-panel compact-link outside-only" id="quickInvitePanel" hidden>
+                <div>
+                  <p class="link-label">Invite link</p>
+                  <input id="quickInviteLinkInput" type="text" readonly />
+                </div>
+                <button class="primary-button" id="quickCopyInviteBtn" type="button">
+                  <span aria-hidden="true">⧉</span>
+                  Copy
+                </button>
+              </div>
+
+              <div class="paintbar" aria-label="Paint mode">
+                <div class="segmented" id="paintModeGroup">
+                  <button class="segment active" data-mode="free" type="button">Free</button>
+                  <button class="segment" data-mode="busy" type="button">Busy</button>
+                  <button class="segment" data-mode="clear" type="button">Clear</button>
+                </div>
+                <div class="paint-actions">
+                  <button class="secondary-button" id="makeFreeBtn" type="button">Start free</button>
+                  <button class="secondary-button" id="clearWeekBtn" type="button">Clear week</button>
+                </div>
+              </div>
+
+              <div class="grid-wrap">
+                <div class="availability-grid" id="availabilityGrid" aria-label="Weekly availability grid"></div>
+              </div>
+
+              <div class="legend" aria-label="Availability legend">
+                <span><i class="legend-dot free"></i>Free</span>
+                <span><i class="legend-dot busy"></i>Busy</span>
+                <span><i class="legend-dot unknown"></i>Unknown</span>
+              </div>
+
+              <div class="place-panel outside-only" id="hostPlacePanel" hidden>
+                <div class="section-head compact">
+                  <h2>Place ideas</h2>
+                  <span class="count-pill" id="hostPlaceCount">0</span>
+                </div>
+                <div class="add-friend-row">
+                  <input id="hostPlaceInput" type="text" autocomplete="off" placeholder="Add place or activity" />
+                  <button class="icon-button" id="hostAddPlaceBtn" type="button" title="Add place" aria-label="Add place">+</button>
+                </div>
+                <div class="place-list" id="hostPlacesList"></div>
+              </div>
+
+              <div class="flow-controls">
+                <button class="secondary-button" data-prev-step type="button">
+                  <span aria-hidden="true">←</span>
+                  Previous
+                </button>
+                <button class="primary-button next-button" data-next-step type="button">
+                  Next
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="step-view" data-step="2" aria-label="Results" hidden>
+            <div class="panel results-panel">
+              <div class="section-head">
+                <div>
+                  <p class="step-kicker">Step 3</p>
+                  <h2>Best plan</h2>
+                  <p class="subtle" id="resultSummary"></p>
+                </div>
+              </div>
+
+              <div class="plan-combo outside-only" id="planCombo" hidden></div>
+
+              <div class="results-grid">
+                <div class="options-list" id="optionsList"></div>
+
+                <div class="message-panel">
+                  <div class="section-head compact">
+                    <h2>Send poll</h2>
+                    <div class="segmented small">
+                      <button class="segment active" id="pollModeBtn" data-message-mode="poll" type="button">Poll</button>
+                      <button class="segment" id="finalModeBtn" data-message-mode="final" type="button">Final</button>
+                    </div>
+                  </div>
+                  <textarea id="messageOutput" rows="9" spellcheck="false"></textarea>
+                  <button class="primary-button full-width" id="copyMessageBtn" type="button">
+                    <span aria-hidden="true">⧉</span>
+                    Copy message
+                  </button>
+                </div>
+              </div>
+
+              <div class="flow-controls">
+                <button class="secondary-button" data-prev-step type="button">
+                  <span aria-hidden="true">←</span>
+                  Previous
+                </button>
+                <button class="primary-button" id="copyBottomBtn" type="button">
+                  <span aria-hidden="true">⧉</span>
+                  Copy plan
+                </button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="route-view guest-route" id="guestView" hidden>
+          <div class="panel guest-panel">
+            <div class="section-head">
+              <div>
+                <p class="step-kicker">Invite link</p>
+                <h2 id="guestTitle">You're invited</h2>
+                <p class="subtle" id="guestSubtitle">Add your name and availability. That's it.</p>
+              </div>
+            </div>
+
+            <div class="join-card" id="joinCard">
+              <label>
+                <span>Your name</span>
+                <input id="guestNameInput" type="text" autocomplete="name" placeholder="Type your name" />
+              </label>
+              <button class="primary-button full-width" id="joinHangoutBtn" type="button">
+                Join and fill availability
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="guest-planner" id="guestPlanner" hidden>
+              <div class="paintbar" aria-label="Paint mode">
+                <div class="segmented" id="guestPaintModeGroup">
+                  <button class="segment active" data-mode="free" type="button">Free</button>
+                  <button class="segment" data-mode="busy" type="button">Busy</button>
+                  <button class="segment" data-mode="clear" type="button">Clear</button>
+                </div>
+                <div class="paint-actions">
+                  <button class="secondary-button" id="guestMakeFreeBtn" type="button">Start free</button>
+                  <button class="secondary-button" id="guestClearWeekBtn" type="button">Clear week</button>
+                </div>
+              </div>
+
+              <div class="grid-wrap">
+                <div class="availability-grid" id="guestAvailabilityGrid" aria-label="Your weekly availability grid"></div>
+              </div>
+
+              <div class="legend" aria-label="Availability legend">
+                <span><i class="legend-dot free"></i>Free</span>
+                <span><i class="legend-dot busy"></i>Busy</span>
+                <span><i class="legend-dot unknown"></i>Unknown</span>
+              </div>
+
+              <div class="place-panel outside-only" id="guestPlacePanel" hidden>
+                <div class="section-head compact">
+                  <h2>Where should we go?</h2>
+                  <span class="count-pill" id="guestPlaceCount">0</span>
+                </div>
+                <div class="add-friend-row">
+                  <input id="guestPlaceInput" type="text" autocomplete="off" placeholder="Type your place idea" />
+                  <button class="icon-button" id="guestAddPlaceBtn" type="button" title="Add place" aria-label="Add place">+</button>
+                </div>
+                <div class="place-list" id="guestPlacesList"></div>
+              </div>
+
+              <div class="guest-results">
+                <div class="section-head compact">
+                  <h2>Current best times</h2>
+                  <span class="count-pill" id="guestResultCount">0</span>
+                </div>
+                <div class="options-list compact-options" id="guestOptionsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
