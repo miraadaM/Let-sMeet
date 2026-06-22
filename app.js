@@ -18,6 +18,9 @@ const els = {
   titleInput: q("#titleInput"),
   hostInput: q("#hostInput"),
   weekStartInput: q("#weekStartInput"),
+  availabilityWeekInput: q("#availabilityWeekInput"),
+  previousWeekBtn: q("#previousWeekBtn"),
+  nextWeekBtn: q("#nextWeekBtn"),
   earliestSelect: q("#earliestSelect"),
   latestSelect: q("#latestSelect"),
   minHoursSelect: q("#minHoursSelect"),
@@ -108,6 +111,9 @@ function bindEvents() {
   els.titleInput.addEventListener("input", () => updateHostSetting("title", els.titleInput.value));
   els.hostInput.addEventListener("input", () => updateHostSetting("host", els.hostInput.value));
   els.weekStartInput.addEventListener("change", () => updateHostSetting("weekStart", normalizeWeekStart(els.weekStartInput.value)));
+  els.availabilityWeekInput.addEventListener("change", () => setHangoutWeek(els.availabilityWeekInput.value));
+  els.previousWeekBtn.addEventListener("click", () => shiftHangoutWeek(-7));
+  els.nextWeekBtn.addEventListener("click", () => shiftHangoutWeek(7));
   els.earliestSelect.addEventListener("change", () => {
     updateHostSetting("earliest", Number(els.earliestSelect.value));
     if (app.hangout.earliest >= app.hangout.latest) updateHostSetting("latest", app.hangout.earliest + 1, false);
@@ -327,11 +333,27 @@ function syncHostForm() {
   els.titleInput.value = app.hangout.title || "";
   els.hostInput.value = app.hangout.host || "";
   els.weekStartInput.value = app.hangout.weekStart || normalizeWeekStart(toIsoDate(new Date()));
+  els.availabilityWeekInput.value = app.hangout.weekStart || normalizeWeekStart(toIsoDate(new Date()));
   els.earliestSelect.value = String(app.hangout.earliest);
   els.latestSelect.value = String(app.hangout.latest);
   els.minHoursSelect.value = String(app.hangout.minHours);
   els.inviteLinkInput.value = app.inviteUrl || "";
   els.quickInviteLinkInput.value = app.inviteUrl || "";
+}
+
+function setHangoutWeek(value) {
+  if (!app.hangout) return;
+  app.hangout.weekStart = normalizeWeekStart(value);
+  pruneAvailability();
+  scheduleHostSave();
+  render();
+  showToast(`Week set to ${formatWeekStart(app.hangout.weekStart)}`);
+}
+
+function shiftHangoutWeek(days) {
+  const date = dateFromIso(app.hangout?.weekStart || normalizeWeekStart(toIsoDate(new Date())));
+  date.setDate(date.getDate() + days);
+  setHangoutWeek(toIsoDate(date));
 }
 
 function renderKindSurfaces() {
@@ -1078,6 +1100,10 @@ function formatSlot(option) {
   const date = getWeekDates()[option.day];
   const day = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(date);
   return `${day}, ${formatHour(option.start)}-${formatHour(option.end)}`;
+}
+
+function formatWeekStart(value) {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(dateFromIso(value));
 }
 
 function formatShortDate(date) {

@@ -488,6 +488,19 @@ h2 {
   margin-bottom: 16px;
 }
 
+.week-picker {
+  display: grid;
+  grid-template-columns: 42px minmax(180px, 260px) 42px;
+  gap: 8px;
+  align-items: end;
+  width: fit-content;
+  margin: 0 0 16px;
+}
+
+.week-picker-field {
+  gap: 6px;
+}
+
 .link-label {
   margin: 0 0 7px;
   color: rgba(17, 19, 31, 0.62);
